@@ -15,6 +15,7 @@ const lame=fs.readFileSync(path.join(__dirname,'node_modules/lamejs/lame.min.js'
 if(/<\/script/i.test(lame))throw Error('lame');
 const poly=`(function(){function add(n,f){[Element,Document,DocumentFragment].forEach(function(C){if(!C.prototype[n])C.prototype[n]=f})}
 add('replaceChildren',function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)});
+var g=document.createElement('div'),i=0;g.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute';g.appendChild(document.createElement('div'));g.appendChild(document.createElement('div'));document.body.appendChild(g);if(g.scrollHeight!==1)document.documentElement.className+=' nogap';document.body.removeChild(g);
 if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return Array.prototype.concat.apply([],this.map(f,t))};
 if(!Array.prototype.flat)Array.prototype.flat=function(d){d=d===undefined?1:d;return this.reduce(function(a,v){return a.concat(Array.isArray(v)&&d>0?v.flat(d-1):[v])},[])};})();`;
 let n=0;h=h.replace(/<script>([\s\S]*?)<\/script>/g,(m,js)=>{n++;return '<script>'+es.transformSync(js,{target:['safari12','ios12'],supported:{destructuring:true},charset:'utf8'}).code.replace(/<\/script/gi,'<\\/script')+'</script>'});
@@ -23,6 +24,7 @@ h=h.replace('<script>',()=>'<script>'+poly+'</script>\n<script>'+lame+'</script>
 h=h.replace(/let lame ?= ?null;/,()=>'let lame = window.lamejs ? Promise.resolve(window.lamejs) : null;');
 if(!h.includes('Promise.resolve(window.lamejs)'))throw Error('lame hook');
 // CSS: alternativas antes de clamp()/min() y del recorte
+h=h.replace('</style>',()=>'.nogap .row>*,.nogap .acts>*{margin:4px}.nogap button>svg{margin-right:8px}.nogap .ic>svg,.nogap .play>svg{margin:0}\n</style>'); // Safari sin gap en flex
 h=h.replace('overflow-x:clip}','overflow-x:hidden;overflow-x:clip}');
 h=h.replace(/<style>([\s\S]*?)<\/style>/,(m,css)=>'<style>'+css.replace(/([{;])([\w-]+):([^;{}]*(?:clamp|min|max)\([^;{}]*)/g,(q,a,p,v)=>{
   if(/minmax\(/.test(v)&&!/min\(100%/.test(v))return q;
