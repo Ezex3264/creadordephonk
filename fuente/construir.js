@@ -2,13 +2,13 @@
 // Uso: cd fuente && npm install && node construir.js
 const fs=require('fs'),path=require('path'),es=require('esbuild');
 let h=fs.readFileSync(path.join(__dirname,'garganta-phonk.html'),'utf8');
-const must=(a,b)=>{if(h.split(a).length!==2)throw Error('no unico: '+a.slice(0,60));h=h.replace(a,()=>b)};
+const must=(a,b,n=1)=>{if(h.split(a).length!==n+1)throw Error('esperaba '+n+': '+a.slice(0,60));h=h.split(a).join(b)};
 // audio: constructores y promesas que faltan en Safari viejo
 must('const b=new AudioBuffer({length:Math.max(1,x.length),sampleRate:sr,numberOfChannels:1});b.copyToChannel(x,0);return b','const b=bufCtx().createBuffer(1,Math.max(1,x.length),sr);b.getChannelData(0).set(x);return b');
 must('const mkbuf=','const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;let bc=null;const bufCtx=()=>bc=bc||new OAC(1,1,44100);\nconst mkbuf=');
-must('c=new OfflineAudioContext(2,','c=new OAC(2,');
-must('await c.startRendering()','await new Promise((r,j)=>{c.oncomplete=e=>r(e.renderedBuffer);const q=c.startRendering();if(q&&q.catch)q.catch(j)})');
-must('await AC().decodeAudioData(await f.arrayBuffer())','await new Promise((r,j)=>{const fr=new FileReader();fr.onerror=j;fr.onload=()=>{const q=AC().decodeAudioData(fr.result,r,j);if(q&&q.catch)q.catch(j)};fr.readAsArrayBuffer(f)})');
+must('c=new OfflineAudioContext(2,','c=new OAC(2,',2);
+must('await c.startRendering()','await new Promise((r,j)=>{c.oncomplete=e=>r(e.renderedBuffer);const q=c.startRendering();if(q&&q.catch)q.catch(j)})',2);
+must('await AC().decodeAudioData(await f.arrayBuffer())','await new Promise((r,j)=>{const fr=new FileReader();fr.onerror=j;fr.onload=()=>{const q=AC().decodeAudioData(fr.result,r,j);if(q&&q.catch)q.catch(j)};fr.readAsArrayBuffer(f)})',2);
 must('structuredClone(b)','JSON.parse(JSON.stringify(b))');
 // MP3 incluido, sin depender de otro sitio
 const lame=fs.readFileSync(path.join(__dirname,'node_modules/lamejs/lame.min.js'),'utf8');
