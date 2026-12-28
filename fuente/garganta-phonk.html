@@ -841,9 +841,14 @@ async function give(blob,name){
   await dlP;if(!dl)return toast('Acá no puedo bajar archivos. Abrí la página en claude.ai desde tu navegador.');
   try{await dl.save({filename:name,data:blob});toast('Listo: '+name)}catch(e){toast(e?.code==='declined'?'No bajé nada.':'No se pudo bajar. Probá de nuevo en un rato.')}}
 const giveWav=(chs,name)=>{const w=wavOf(chs);return hosted?give(zip([[name+'.wav',w]]),name+'.zip'):give(new Blob([w],{type:'audio/wav'}),name+'.wav')};
-async function render(only){const steps=songBars(S.long)*16,sp=15/S.bpm/V(),c=new OfflineAudioContext(2,Math.ceil((steps*sp+2.5)*SR),SR),e=engine(c,only);e.song=true;
-  for(let n=0;n<steps;n++){step(e,n,.02+n*sp);if(n%64===63)await wait(0)}
-  const b=await c.startRendering();return[to16(b.getChannelData(0)),to16(b.getChannelData(1))]}
+// Mezcla de a 4 compases: con todo el tema junto el costo crece al cuadrado y la duración larga no terminaba.
+// Cada parte arranca 2 compases antes para que eco, reverb y limitador lleguen como si no hubiera corte.
+async function render(only){const steps=songBars(S.long)*16,sp=15/S.bpm/V(),N=Math.ceil((steps*sp+2.5)*SR),L=new Int16Array(N),R=new Int16Array(N),F=441,cut=n=>n?Math.round((.02+n*sp)*SR)-F-300:0,say0=$('prog').textContent.replace('…','');
+  for(let a=0;a<steps;a+=64){const z=Math.min(steps,a+64),p=Math.max(0,a-32),off=Math.round(p*sp*SR),from=cut(a),to=z<steps?cut(z)+F:N,c=new OfflineAudioContext(2,to-off,SR),e=engine(c,only);e.song=true;
+    for(let n=p;n<z;n++)step(e,n,.02+n*sp-off/SR);
+    const b=await c.startRendering();[L,R].forEach((o,k)=>{const d=b.getChannelData(k);for(let i=from;i<to;i++){const v=clamp(d[i-off],-1,1)*32767,x=a?Math.min(1,(i-from)/F):1;o[i]=o[i]*(1-x)+v*x}});
+    prog(`${say0} ${Math.round(100*z/steps)} %`);await wait(0)}
+  return[L,R]}
 // La slowed sale de la mezcla ya hecha: más lenta como un vinilo y con eco arriba de los graves. Es mucho más rápido que mezclar de nuevo.
 async function slowMix(l,r,v){const n=Math.ceil(l.length/v+SR*1.5),c=new OfflineAudioContext(2,n,SR),b=c.createBuffer(2,l.length,SR);[l,r].forEach((x,k)=>{const d=b.getChannelData(k);for(let i=0;i<x.length;i++)d[i]=x[i]/32768});
   const s=c.createBufferSource(),dry=c.createGain(),hp=c.createBiquadFilter(),cv2=c.createConvolver(),wet=c.createGain();s.buffer=b;s.playbackRate.value=v;dry.gain.value=.92;hp.type='highpass';hp.frequency.value=600;cv2.buffer=ir(SR);wet.gain.value=.16;s.connect(dry);dry.connect(c.destination);s.connect(hp);hp.connect(cv2);cv2.connect(wet);wet.connect(c.destination);s.start(0);
@@ -865,7 +870,7 @@ async function cover(name){ // tapa de 3000 x 3000 con el auto
   const y0=N*.31-(L.length-1)*z*.56;L.forEach((l,i)=>g.fillText(l,N/2,y0+i*z*1.12));
   const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));return new Uint8Array(await new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=j;f.readAsArrayBuffer(bl)}))}
 const upInfo=()=>{const b=B(),n=b.n.toUpperCase(),st=(b.st||'Phonk'),tg={montagem:['#montagem','#brazilianphonk','#funk'],funk:['#brazilianfunk','#brazilianphonk','#funk'],acido:['#acidphonk','#brazilianphonk','#funk'],drift:['#driftphonk','#phonkdrift','#cowbell']}[b.style]||['#driftphonk','#brazilianphonk','#funk'];
-  return{t:[n,n+' (SLOWED)'],d:`${n}. ${st}, ${S.bpm} BPM.\nVersión normal y slowed.\nBeat y voz originales${S.tag.trim()?', producido por '+S.tag.trim():''}.`,g:['#phonk',...tg,'#slowed','#phonkmusic'].join(' ')}};
+  return{t:[n,n+' (SLOWED)'],d:`${n}. ${st}, ${S.bpm} BPM.\nVersión normal y slowed.\n${real().length&&!S.mute.vox?'Beat y voz originales':'Beat original'}${S.tag.trim()?', producido por '+S.tag.trim():''}.`,g:['#phonk',...tg,'#slowed','#phonkmusic'].join(' ')}};
 const doPack=()=>job(async()=>{const old=S.slow,I=upInfo(),nm=safe(B().n),f=[];let L=null;prog('Preparando…');try{L=await getLame()}catch{}
   try{let m;for(const[v,x]of[[1,'normal'],[.89,'slowed']]){S.slow=1;prog(`Mezclando la versión ${x}…`);await wait(20);m=v===1?await render():await slowMix(m[0],m[1],v);const[l,r]=m;f.push(L?[`${nm}-${x}.mp3`,flatU8(await enc(l,r,L))]:[`${nm}-${x}.wav`,wavOf([l,r])])}}finally{S.slow=old;ui()}
   prog('Dibujando la tapa…');try{f.push(['tapa.jpg',await cover(B().n)])}catch(e){console.warn(e)}
