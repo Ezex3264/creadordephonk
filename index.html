@@ -42,6 +42,7 @@ claude-header a:hover{color:#fff}
 /* escenario */
 .stage{background:var(--red);position:relative;overflow:hidden;padding:20px 16px 0;padding:clamp(20px,3vw,40px) max(4vw,16px) 0;text-align:center}
 .stage h1{font-size:34px;font-size:clamp(34px,min(7.4vw,13vh),92px);min-height:2.16em;display:flex;align-items:center;justify-content:center;max-width:1100px;margin:0 auto;overflow-wrap:anywhere}
+.stage h1{padding-bottom:.14em}
 #sub{margin:8px auto 0;font-size:17px;font-size:clamp(16px,1.6vw,20px);font-weight:600;min-height:3em}
 .hit h1{animation:hit .32s}
 @keyframes hit{0%{transform:scale(1.18) rotate(-1.5deg)}35%{transform:translate(-9px,5px)}60%{transform:translate(7px,-4px)}100%{transform:none}}
@@ -78,6 +79,10 @@ h3{font:400 21px/1.15 var(--big);margin:0 0 10px}
 .tips{list-style:none;margin:0;padding:0;display:grid;gap:8px}.tips li{background:var(--panel);border-radius:8px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}.tips button{flex:none}
 .refs{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}.refs li{background:var(--panel);border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px 10px;align-items:center}.refs strong{overflow-wrap:anywhere;line-height:1.25}.refs span{display:block;font-size:14px;color:var(--soft)}.refs svg.p{grid-column:1/3;width:100%;height:26px;display:block}
 textarea{font-family:inherit;font-size:17px;line-height:1.4}
+.letra{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;clear:both}
+.pod .letra button{display:block;width:100%;height:auto;text-align:left;background:#0005;color:#fff;padding:9px 12px;font-weight:600;line-height:1.3}
+.letra small{display:block;font-size:14px;font-weight:500;opacity:.85}
+.pod#tres article:first-child{background:var(--panel)}
 .lab{display:block;font-weight:600;margin-bottom:6px}
 #rim button{display:block;width:100%;text-align:left;margin-top:8px;background:var(--panel);font-weight:600}
 .ideaC textarea{background:#fbeff0;color:#16060a;border-color:#d9b9bc}
@@ -191,7 +196,7 @@ footer{padding:24px 16px 40px;padding:24px max(4vw,16px) 40px;color:var(--soft);
 <symbol id="bin" viewBox="0 0 20 20"><path d="M7 2h6v2h4v2H3V4h4zM4.500 7.500h11L14.600 18H5.400z"/></symbol>
 </svg>
 
-<claude-header><b>Garganta</b><a href="#fabrica">Fábrica</a><a href="#virales">Virales</a><a href="#versos">Versos</a><a href="#tomas">Tomas</a><a href="#beats">Beats</a><a href="#mesa">Mesa</a></claude-header>
+<claude-header><b>Garganta</b><a href="#temas">Temas</a><a href="#fabrica">Fábrica</a><a href="#virales">Virales</a><a href="#versos">Versos</a><a href="#tomas">Tomas</a><a href="#beats">Beats</a><a href="#mesa">Mesa</a></claude-header>
 
 <section class="stage" id="grabar">
   <div aria-live="assertive"><h1 id="order">¡Gritale al micro!</h1></div>
@@ -247,6 +252,19 @@ footer{padding:24px 16px 40px;padding:24px max(4vw,16px) 40px;color:var(--soft);
     </div>
   </div></div>
 </section>
+
+<section class="band" id="temas"><div class="in">
+  <div class="head"><div><h2>Tres temas en portugués</h2><p class="soft">Para voz ronca y grave. Tocá cada renglón para escuchar cómo se dice y después grabá las cuatro frases. El tema lo armo yo.</p></div></div>
+  <div class="pod" id="tres"></div>
+  <h3 style="margin-top:28px">Cómo grabarlo</h3>
+  <ul class="tips">
+    <li>Grabá en una pieza con cama, cortinas o ropa colgada, que comen el eco. Apagá la tele y el ventilador.</li>
+    <li>Poné el celu a un palmo de la boca y un poco al costado, así las «p» y las «b» no soplan.</li>
+    <li>Decí cada frase tres veces: normal, con bronca y bien grave. Dejá un segundo de silencio entre una y otra.</li>
+    <li>No la grites ni la cantes. Hablala lento, arrastrando el final, y dejá que raspe sola.</li>
+    <li>Tomá agua antes. Si te duele la garganta, pará y seguí otro día.</li>
+  </ul>
+</div></section>
 
 <section class="band" id="fabrica"><div class="in">
   <div class="head"><div><h2>Fábrica de phonks</h2><p class="soft" id="forgeP"></p></div>
@@ -1431,15 +1449,16 @@ const VERSO = /* @__PURE__ */ (() => {
     s.classList.remove("hit");
     void s.offsetWidth;
     s.classList.add("hit");
-  }, say2 = function(t, max = 4500) {
+  }, say2 = function(t, max = 4500, pt) {
     const low = wait(t.length > 22 ? 1500 : 900);
     if (!S.tts || !window.speechSynthesis) return low;
     return Promise.all([low, new Promise((r) => {
       const u = new SpeechSynthesisUtterance(t);
-      u.lang = (vc == null ? void 0 : vc.lang) || "es-AR";
-      if (vc) u.voice = vc;
-      u.rate = 1.2;
-      u.pitch = 0.55;
+      const pv2 = pt ? ptV() : vc;
+      u.lang = pt ? "pt-BR" : (vc == null ? void 0 : vc.lang) || "es-AR";
+      if (pv2) u.voice = pv2;
+      u.rate = pt ? 0.85 : 1.2;
+      u.pitch = pt ? 0.8 : 0.55;
       u.volume = 1;
       const f = () => {
         clearTimeout(k);
@@ -1496,9 +1515,9 @@ const VERSO = /* @__PURE__ */ (() => {
   }, combo2 = function(b) {
     const key = [b.id, bpmOf(b), ...takes.map((t) => t.id + (t.star ? 1 : 0) + t.dur.toFixed(2))].join();
     if (memo.has(key)) return memo.get(key);
-    const C = ROLE.map((_, i) => takes.map((t) => ({ t, v: fit2(t, b, i).v + (t.star ? 8 : 0) })).sort((x, y) => y.v - x.v).slice(0, 6));
+    const Q = own(b), C = ROLE.map((_, i) => Q.map((t) => ({ t, v: fit2(t, b, i).v + (t.star ? 8 : 0) })).sort((x, y) => y.v - x.v).slice(0, 6));
     let top = null;
-    if (takes.length) for (const a of C[0]) for (const c of C[1]) for (const d of C[2]) for (const e of C[3]) {
+    if (Q.length) for (const a of C[0]) for (const c of C[1]) for (const d of C[2]) for (const e of C[3]) {
       const q = [a, c, d, e];
       let v = 0;
       q.forEach((x, i) => {
@@ -1529,8 +1548,14 @@ const VERSO = /* @__PURE__ */ (() => {
   }, arrange2 = function(undoable = true) {
     if (undoable) snap();
     const b = B(), c = combo2(b), sp = 15 / S.bpm;
-    if (!c) return;
-    const steps = c.ts.map((_, i) => [...b.v[i]]), talk = (t) => t.kind === "frase" || t.kind === "tag", n = (i) => Math.min(28, Math.max(1, Math.ceil(long(c.ts[i], b.fx[i]) / sp - 0.3))), busy = [], hook = c.ts[0], seq = hook.lot && hook.kind === "frase" ? takes.filter((t) => t.lot === hook.lot && t.kind === "frase" && (t === hook || fit2(t, b, 0).v >= 50)).sort((x, y) => x.ord - y.ord).slice(0, 8) : [], free2 = (s, l = 1) => !busy.some(([x, m]) => (s - x + 32) % 32 < m || (x - s + 32) % 32 < l);
+    if (!c) {
+      if (b.song) S.tracks.forEach((t) => {
+        t.steps = [];
+        t.seq = null;
+      });
+      return;
+    }
+    const steps = c.ts.map((_, i) => [...b.v[i]]), talk = (t) => t.kind === "frase" || t.kind === "tag", n = (i) => Math.min(28, Math.max(1, Math.ceil(long(c.ts[i], b.fx[i]) / sp - 0.3))), busy = [], hook = c.ts[0], seq = hook.lot && hook.kind === "frase" ? takes.filter((t) => t.lot === hook.lot && t.kind === "frase" && (t === hook || fit2(t, b, 0).v >= (b.song ? 25 : 50))).sort((x, y) => x.ord - y.ord).slice(0, 8) : [], free2 = (s, l = 1) => !busy.some(([x, m]) => (s - x + 32) % 32 < m || (x - s + 32) % 32 < l);
     if (talk(c.ts[0])) {
       const N0 = Math.max(n(0), ...seq.map((t) => Math.min(28, Math.ceil(long(t, b.fx[0]) / sp - 0.3))));
       if (steps[0].length > 1 && (N0 > room2(steps[0]) || seq.length > 1)) steps[0] = steps[0].slice(0, 1);
@@ -1539,7 +1564,7 @@ const VERSO = /* @__PURE__ */ (() => {
       for (const i of [2, 3]) steps[i] = steps[i].map((s) => {
         for (let k = 0; k < 8; k++) {
           const x = (s + k * 4) % 32;
-          if (free2(x, Math.min(8, n(i)))) {
+          if (free2(x, Math.min(b.song ? 32 : 8, n(i)))) {
             busy.push([x, n(i)]);
             return x;
           }
@@ -1551,7 +1576,7 @@ const VERSO = /* @__PURE__ */ (() => {
       if (steps[1].length < 2) steps[1] = [.../* @__PURE__ */ new Set([...steps[1], ...[14, 30, 22, 6, 27, 19, 11].filter((s) => free2(s))])].slice(0, 3).sort((x, y) => x - y);
     }
     c.ts.forEach((t, i) => {
-      S.tracks[i] = { take: t.id, fx: b.fx[i], vol: +clamp(0.9 * 10 ** ((-8 - loud(t)) / 30), 0.7, 1.35).toFixed(2), steps: steps[i], seq: !i && seq.length > 1 ? seq.map((x) => x.id) : null };
+      S.tracks[i] = { take: t.id, fx: b.fx[i], vol: +clamp(0.9 * 10 ** ((-8 - loud(t)) / 30), 0.7, 1.35).toFixed(2), steps: steps[i], seq: !i && seq.length > 1 ? (b.song && seq.length === 4 ? [0, 1, 2, 3, 0, 1, 0, 3].map((k) => seq[k]) : seq).map((x) => x.id) : null };
     });
   }, pick2 = function(id, re = true) {
     const was = S.beat;
@@ -1619,11 +1644,11 @@ const VERSO = /* @__PURE__ */ (() => {
     e.setUint32(16, off, true);
     return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: "application/zip" });
   }, drawUp2 = function(I) {
-    const t = el("textarea", { rows: 8, readOnly: true, "aria-label": "Datos para subir", value: "".concat(I.t[0], "\n").concat(I.t[1], "\n\n").concat(I.d, "\n\n").concat(I.g) });
+    const t = el("textarea", { rows: 8, readOnly: true, "aria-label": "Datos para subir", value: "".concat(I.t.join("\n"), "\n\n").concat(I.d, "\n\n").concat(I.g) });
     $("upC").hidden = false;
     $("upC").replaceChildren(
       el("h3", {}, "Listo para subir"),
-      el("p", {}, "El ZIP trae la versión normal, la slowed, la tapa y estos datos. La subida la hacés vos con tu cuenta. YouTube pide video, así que juntá la tapa con el audio en un editor. Para Spotify necesitás una distribuidora."),
+      el("p", {}, "El ZIP trae la versión normal, la slowed, la ultra slowed, la tapa y estos datos. La subida la hacés vos con tu cuenta. YouTube pide video, así que juntá la tapa con el audio en un editor. Para Spotify necesitás una distribuidora."),
       t,
       el("div", { className: "row", style: "margin-top:12px" }, el("button", { onclick: async () => {
         try {
@@ -1894,6 +1919,34 @@ const VERSO = /* @__PURE__ */ (() => {
     }]);
     if (g.p.gancho < 0.7) T.push([3, "La melodía engancha poco. Fabricá otra.", "Fabricar", () => forge()]);
     $("gradeC").replaceChildren(el("div", { className: "tot" }, String(g.total), el("small", {}, "de 100, ".concat(b.n))), meas(Object.keys(PART).filter((k) => g.p[k] !== null).map((k) => [PART[k][0], g.p[k]])), el("ul", { className: "tips" }, ...T.sort((x, y) => y[0] - x[0]).slice(0, 3).map(([d, t, l, f]) => el("li", {}, el("span", {}, t), el("button", { onclick: f }, l)))));
+  }, drawTres2 = function() {
+    $("tres").replaceChildren(...TRES.map((t) => {
+      const n = new Set(takes.filter((x) => x.song === t.id && x.kind === "frase").map((x) => x.src)).size;
+      return el(
+        "article",
+        {},
+        el("h3", {}, t.n),
+        el("p", {}, t.d + (n ? " Tenés ".concat(n, " de 4 frases grabadas.") : "")),
+        el("ul", { className: "letra" }, ...t.l.map(([a, b, c]) => el("li", {}, el("button", { onclick: () => {
+          if (mode) return;
+          if (!window.speechSynthesis) return toast2("Este navegador no tiene voz. Guiate por cómo está escrita.");
+          stop2();
+          const old = S.tts;
+          S.tts = true;
+          say2(a, 6e3, true);
+          S.tts = old;
+        } }, a, el("small", {}, b), el("small", {}, c))))),
+        el("div", { className: "row" }, el("button", { "aria-label": "Grabar " + t.n, onclick: () => {
+          if (mode) return;
+          useSong(t);
+          phrases(t);
+        } }, n ? "Grabar de nuevo" : "Grabar este tema"), el("button", { "aria-label": "Escuchar " + t.n, onclick: () => {
+          if (mode) return;
+          useSong(t);
+          start2();
+        } }, n ? "Escuchar" : "Escuchar el beat"))
+      );
+    }));
   }, drawRefs2 = function() {
     $("refs").replaceChildren(...S.refs.map((q) => {
       const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -2008,7 +2061,7 @@ const VERSO = /* @__PURE__ */ (() => {
         if (!x) return why.textContent = "".concat(ROLE[i].n, ": sin voz.");
         if (!t.steps.length) return why.textContent = "".concat(ROLE[i].n, ": callada, para que se entienda la frase. Prendé pasos si la querés.");
         const f = fit2(x, B(), i, t.fx, t.steps);
-        why.textContent = "".concat(ROLE[i].n, ": queda ").concat(f.v, " de 100 con este beat. ").concat(f.w.join(", ").replace(/^./, (c) => c.toUpperCase()), ".").concat(t.seq && t.seq.length > 1 ? " Va rotando ".concat(t.seq.length, " frases, una cada dos compases.") : "");
+        why.textContent = "".concat(ROLE[i].n, ": queda ").concat(f.v, " de 100 con este beat. ").concat(f.w.join(", ").replace(/^./, (c) => c.toUpperCase()), ".").concat(t.seq && t.seq.length > 1 ? " Va rotando ".concat(new Set(t.seq).size, " frases, una cada dos compases.") : "");
       };
       cap();
       tk.onchange = () => {
@@ -2126,7 +2179,7 @@ const VERSO = /* @__PURE__ */ (() => {
     }
     requestAnimationFrame(frame2);
   };
-  var engine = engine2, play = play2, choke = choke2, vox = vox2, step = step2, start = start2, tick = tick2, stop = stop2, preview = preview2, shout = shout2, say = say2, bang = bang2, judge = judge2, judgeLine = judgeLine2, profile = profile2, room = room2, fit = fit2, combo = combo2, recommend = recommend2, tune = tune2, arrange = arrange2, pick = pick2, zip = zip2, drawUp = drawUp2, toast = toast2, drawTakes = drawTakes2, drawBeats = drawBeats2, setIdeas = setIdeas2, undoIdeas = undoIdeas2, invent = invent2, varyIdea = varyIdea2, dropIdea = dropIdea2, useBeat = useBeat2, drawVir = drawVir2, drawFacts = drawFacts2, grade = grade2, fromRef = fromRef2, drawPod = drawPod2, drawGrade = drawGrade2, drawRefs = drawRefs2, drawVer = drawVer2, newVerse = newVerse2, drawRim = drawRim2, newIdea = newIdea2, drawIdea = drawIdea2, drawMix = drawMix2, drawTracks = drawTracks2, hitPad = hitPad2, head = head2, ui = ui2, examples = examples2, frame = frame2;
+  var engine = engine2, play = play2, choke = choke2, vox = vox2, step = step2, start = start2, tick = tick2, stop = stop2, preview = preview2, shout = shout2, say = say2, bang = bang2, judge = judge2, judgeLine = judgeLine2, profile = profile2, room = room2, fit = fit2, combo = combo2, recommend = recommend2, tune = tune2, arrange = arrange2, pick = pick2, zip = zip2, drawUp = drawUp2, toast = toast2, drawTakes = drawTakes2, drawBeats = drawBeats2, setIdeas = setIdeas2, undoIdeas = undoIdeas2, invent = invent2, varyIdea = varyIdea2, dropIdea = dropIdea2, useBeat = useBeat2, drawVir = drawVir2, drawFacts = drawFacts2, grade = grade2, fromRef = fromRef2, drawPod = drawPod2, drawGrade = drawGrade2, drawTres = drawTres2, drawRefs = drawRefs2, drawVer = drawVer2, newVerse = newVerse2, drawRim = drawRim2, newIdea = newIdea2, drawIdea = drawIdea2, drawMix = drawMix2, drawTracks = drawTracks2, hitPad = hitPad2, head = head2, ui = ui2, examples = examples2, frame = frame2;
   const $ = (i) => document.getElementById(i), { clamp } = DSP, SR = 44100;
   const el = (t, p = {}, ...k) => {
     const e = document.createElement(t);
@@ -2709,6 +2762,11 @@ const VERSO = /* @__PURE__ */ (() => {
     pickV();
     if (!vc) $("ttsL").textContent = "Sin voz en español acá, te grito en pantalla";
   }, 2500);
+  const ptV = () => {
+    var _a2;
+    const v = ((_a2 = window.speechSynthesis) == null ? void 0 : _a2.getVoices()) || [];
+    return v.find((x) => /^pt[-_]BR/i.test(x.lang)) || v.find((x) => /^pt/i.test(x.lang));
+  };
   const bars = (m, k) => {
     $("bars").hidden = false;
     $("bars").replaceChildren(...Object.keys(DSP.W[k]).map((n) => {
@@ -2845,28 +2903,28 @@ const VERSO = /* @__PURE__ */ (() => {
     } else if (mute < 4) shout2("¡Gritale al micro!", "No quedó ninguna toma guardada. Dale otra vez.");
   }
   const LINES = ["No freno nunca", "La noche es mía", "Pisalo a fondo", "Nadie me alcanza", "Humo en la ruta", "Dale que arranca"];
-  async function phrases() {
+  async function phrases(T) {
     setMode("frases");
     cancel = false;
     $("bars").hidden = true;
     if (!await openMic()) return setMode("");
-    const mine = S.lines.split("\n").map((s) => s.trim().slice(0, 80)).filter(Boolean).slice(0, 12), list = mine.length ? mine : LINES, how = "Decila tres veces, con una pausa en el medio: normal, con bronca y bien grave.", ORD = ["primera", "segunda", "tercera", "cuarta", "quinta", "sexta"], got = [], lot = Date.now();
+    const mine = S.lines.split("\n").map((s) => s.trim().slice(0, 80)).filter(Boolean).slice(0, 12), list = T ? T.l.map((x) => x[0]) : mine.length ? mine : LINES, how = "Decila tres veces, con una pausa en el medio: normal, con bronca y bien grave.", ORD = ["primera", "segunda", "tercera", "cuarta", "quinta", "sexta"], got = [], lot = Date.now();
     let mute = 0;
     for (let i = 0; i < list.length && !cancel; i++) {
-      const f = list[i];
+      const f = list[i], pr = T ? "Se dice «".concat(T.l[i][1], "». ") : "";
       skip = false;
       for (let a = 0; a < 2 && !cancel && !skip; a++) {
         plate("".concat(i + 1, " DE ").concat(list.length));
         if (!a) {
           bang2();
-          shout2("«".concat(f, "»"), how);
+          shout2("«".concat(f, "»"), pr + how);
         }
-        await say2(a ? "¡Otra vez! " + f : f);
+        await say2(a && !T ? "¡Otra vez! " + f : f, 4500, !!T);
         if (cancel || skip) break;
         await wait(250);
         plate("¡YA!");
-        shout2("«".concat(f, "»"), "Estoy grabando. " + how);
-        const raw = await Mic.take(12, 1.8);
+        shout2("«".concat(f, "»"), pr + "Estoy grabando. " + how);
+        const raw = await Mic.take(T ? 18 : 12, T ? 2.2 : 1.8);
         if (cancel || skip) break;
         plate("ELIJO");
         await wait(20);
@@ -2899,6 +2957,7 @@ const VERSO = /* @__PURE__ */ (() => {
           break;
         }
         Object.assign(q.main.t, { lot, ord: i });
+        if (T) q.takes.forEach((t2) => t2.song = T.id);
         got.push(...q.takes);
         await save(q.takes);
         shout2(q.fit >= 75 ? "¡Tremenda!" : q.fit >= 55 ? "¡Queda!" : "¡Zafa!", q.n > 1 ? "Escuché ".concat(q.n, " versiones y me quedo con la ").concat(ORD[q.i], ". Queda ").concat(q.fit, " de 100 con ").concat(B().n, ".") : "Queda ".concat(q.fit, " de 100 con ").concat(B().n, "."));
@@ -2916,6 +2975,15 @@ const VERSO = /* @__PURE__ */ (() => {
       arrange2(false);
       ui2();
       const b = B(), r = recommend2(), me = r.find((x) => x.b === b), up = r[0], hook = takes.find((t) => t.id === S.tracks[0].take);
+      drawTres2();
+      if (T) {
+        S.long = "l";
+        S.song = true;
+        ui2();
+        start2();
+        shout2("¡Ahí está ".concat(T.n, "!"), got.some((t) => t.kind === "frase") && new Set(got.map((t) => t.src)).size < T.l.length ? "Faltó alguna frase. Escuchalo y, si querés, grabalo de nuevo." : "Escuchalo entero. Si te gusta, bajá hasta la mesa y tocá «Preparar para subir».");
+        return toast2("".concat(T.n, " ya tiene tu voz."), "Ir a la mesa", () => $("mesa").scrollIntoView());
+      }
       shout2("¡Ya tenés phonk!", "Saqué ".concat(got.length, " sonidos de tus frases. De gancho puse «").concat(hook.name, "».").concat(up.b !== b && up.m - me.m >= 6 ? " Con ".concat(up.b.n, " pegarían todavía más.") : ""));
       toast2("Ya metí lo mejor en ".concat(b.n, "."), "Escuchar", () => {
         start2();
@@ -3024,7 +3092,7 @@ const VERSO = /* @__PURE__ */ (() => {
     var _a2, _b2;
     return (_b2 = (_a2 = t.m[k]) != null ? _a2 : k === "claro" ? t.m.limpia : 0) != null ? _b2 : 0;
   }, bpmOf = (b) => b.id === S.beat ? S.bpm : b.bpm, long = (t, fx) => t.dur * 2 ** (-(FX[fx] || FX.crudo).r / 12);
-  const memo = /* @__PURE__ */ new Map();
+  const memo = /* @__PURE__ */ new Map(), own = (b) => b.song ? takes.filter((t) => t.song === b.song) : takes;
   const loud = (t) => {
     let s = [];
     const n = Math.round(t.sr * 0.02);
@@ -3259,7 +3327,7 @@ const VERSO = /* @__PURE__ */ (() => {
   }
   const upInfo = () => {
     const b = B(), n = b.n.toUpperCase(), st = b.st || "Phonk", tg = { montagem: ["#montagem", "#brazilianphonk", "#funk"], funk: ["#brazilianfunk", "#brazilianphonk", "#funk"], acido: ["#acidphonk", "#brazilianphonk", "#funk"], drift: ["#driftphonk", "#phonkdrift", "#cowbell"] }[b.style] || ["#driftphonk", "#brazilianphonk", "#funk"];
-    return { t: [n, n + " (SLOWED)"], d: "".concat(n, ". ").concat(st, ", ").concat(S.bpm, " BPM.\nVersión normal y slowed.\n").concat(real().length && !S.mute.vox ? "Beat y voz originales" : "Beat original").concat(S.tag.trim() ? ", producido por " + S.tag.trim() : "", "."), g: ["#phonk", ...tg, "#slowed", "#phonkmusic"].join(" ") };
+    return { t: [n, n + " (SLOWED)", n + " (ULTRA SLOWED)"], d: "".concat(n, ". ").concat(st, ", ").concat(S.bpm, " BPM.\nVersión normal, slowed y ultra slowed.\n").concat(real().length && !S.mute.vox ? "Beat y voz originales" : "Beat original").concat(S.tag.trim() ? ", producido por " + S.tag.trim() : "", "."), g: ["#phonk", ...tg, "#slowed", "#phonkmusic"].join(" ") };
   };
   const doPack = () => job(async () => {
     const old = S.slow, I = upInfo(), nm = safe(B().n), f = [];
@@ -3271,12 +3339,12 @@ const VERSO = /* @__PURE__ */ (() => {
     }
     try {
       let m;
-      for (const [v, x] of [[1, "normal"], [0.89, "slowed"]]) {
+      for (const [v, x] of [[1, "normal"], [0.89, "slowed"], [0.7, "ultra-slowed"]]) {
         S.slow = 1;
         prog("Mezclando la versión ".concat(x, "…"));
         await wait(20);
-        m = v === 1 ? await render() : await slowMix(m[0], m[1], v);
-        const [l, r] = m;
+        if (v === 1) m = await render();
+        const [l, r] = v === 1 ? m : await slowMix(m[0], m[1], v);
         f.push(L ? ["".concat(nm, "-").concat(x, ".mp3"), flatU8(await enc(l, r, L))] : ["".concat(nm, "-").concat(x, ".wav"), wavOf([l, r])]);
       }
     } finally {
@@ -3289,7 +3357,7 @@ const VERSO = /* @__PURE__ */ (() => {
     } catch (e) {
       console.warn(e);
     }
-    f.push(["datos.txt", new TextEncoder().encode("Título normal: ".concat(I.t[0], "\r\nTítulo slowed: ").concat(I.t[1], "\r\n\r\nDescripción:\r\n").concat(I.d.replace(/\n/g, "\r\n"), "\r\n\r\nHashtags:\r\n").concat(I.g, "\r\n"))]);
+    f.push(["datos.txt", new TextEncoder().encode("Título normal: ".concat(I.t[0], "\r\nTítulo slowed: ").concat(I.t[1], "\r\nTítulo ultra slowed: ").concat(I.t[2], "\r\n\r\nDescripción:\r\n").concat(I.d.replace(/\n/g, "\r\n"), "\r\n\r\nHashtags:\r\n").concat(I.g, "\r\n"))]);
     drawUp2(I);
     await give(zip2(f), nm + "-para-subir.zip");
   });
@@ -3440,6 +3508,41 @@ const VERSO = /* @__PURE__ */ (() => {
     i.style.width = Math.round(v * 100) + "%";
     return el("div", {}, "".concat(n, " ").concat(Math.round(v * 100)), el("span", { className: "bar" }, i));
   }));
+  const TRES = [
+    {
+      id: "voz-rouca",
+      n: "Montagem Voz Rouca",
+      st: "montagem",
+      seed: 1629,
+      bpm: 130,
+      d: "Montagem, 130 BPM. Pesado, con acordes que cortan.",
+      l: [["Voz rouca, grave no chão", "vós JÓUka, GRÁvi nu SHÁUN", "Voz ronca, grave en el piso"], ["Quando eu falo, treme o salão", "KUÁNdu eu FÁlu, TRÉmi u saLÁUN", "Cuando hablo tiembla el salón"], ["Bate pesado, sem perdão", "BÁchi peZÁdu, sein perDÁUN", "Pega pesado, sin perdón"], ["Escuta a voz do trovão", "isKÚta a vós du troVÁUN", "Escuchá la voz del trueno"]]
+    },
+    {
+      id: "freio-solto",
+      n: "Freio Solto",
+      st: "funk",
+      seed: 270,
+      bpm: 130,
+      d: "Funk brasileño, 130 BPM. Para autos y edits.",
+      l: [["Acelera, solta o freio", "aseLÉra, SÓUta u FRÉiu", "Acelerá, soltá el freno"], ["Ronco forte, tanque cheio", "JÓNku FÓRchi, TÁNki SHÉiu", "Rugido fuerte, tanque lleno"], ["Passo na noite, ninguém me vê", "PÁsu na NÓichi, ninGUÉIN mi VÉ", "Paso en la noche, nadie me ve"], ["Já tô na frente de você", "ya TÓ na FRÉNchi dyi voSÉ", "Ya estoy adelante tuyo"]]
+    },
+    {
+      id: "sombra-rouca",
+      n: "Sombra Rouca",
+      st: "drift",
+      seed: 1309,
+      bpm: 120,
+      d: "Drift phonk oscuro, 120 BPM. Cencerro y voz de villano.",
+      l: [["Sou a sombra da cidade", "sóu a SÓMbra da siDÁdyi", "Soy la sombra de la ciudad"], ["Falo pouco, é só verdade", "FÁlu PÓUku, é SÓ verDÁdyi", "Hablo poco, es pura verdad"], ["Quem me ouve sente frio", "kein mi ÓUvi SÉNchi FRÍu", "El que me escucha siente frío"], ["Minha voz é um arrepio", "MÍña vós é un ajePÍu", "Mi voz es un escalofrío"]]
+    }
+  ];
+  const songB = (t) => ({ ...IDEAS.make(t.st, t.seed), id: "pt-" + t.id, song: t.id, n: t.n, bpm: t.bpm, star: true, fx: ["crudo", "megafono", "memphis", "caverna"], tx: "Tema en portugués para voz ronca y grave." }), useSong = (t) => {
+    if (S.beat !== "pt-" + t.id) useBeat2(songB(t), 1, "".concat(t.n, " ya es tu beat."));
+    S.long = "l";
+    S.song = true;
+    ui2();
+  };
   async function teach(files) {
     if (busyF) return;
     let ok = 0;
@@ -3583,6 +3686,7 @@ const VERSO = /* @__PURE__ */ (() => {
   if (!S.gusto || typeof S.gusto !== "object") S.gusto = {};
   drawPod2();
   drawRefs2();
+  drawTres2();
   $("idea").onclick = () => {
     if (!mode) newIdea2();
   };
@@ -3703,6 +3807,7 @@ const VERSO = /* @__PURE__ */ (() => {
     if (!takes.length) examples2();
     else if (S.tracks.some((t) => t.take && !takes.some((x) => x.id === t.take))) arrange2(false);
     ui2();
+    drawTres2();
     frame2();
   })();
 }
